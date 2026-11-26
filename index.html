@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoShopping Digital - O Shopping de Carros Online</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+
+<body class="h-full bg-slate-900 text-slate-100 flex flex-col font-sans selection:bg-blue-500 selection:text-white pb-16 md:pb-0">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-20 md:bottom-5 right-5 z-50 transform translate-y-32 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+        <div>
+            <h4 id="toast-title" class="font-bold text-xs sm:text-sm text-white">Sucesso</h4>
+            <p id="toast-msg" class="text-[11px] sm:text-xs text-slate-300">Ação realizada com sucesso.</p>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigate('marketplace')">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-blue-500/20 text-white">
+                    <i class="fa-solid fa-car-rear text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-white block">AutoShopping<span class="text-blue-500"> Digital</span></span>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links (Rendered Dynamically based on Auth) -->
+            <nav class="hidden md:flex items-center space-x-1" id="desktop-nav">
+                <!-- Preenchido via JS -->
+            </nav>
+
+            <!-- User Session / Quick Login Area -->
+            <div class="hidden sm:flex items-center space-x-3" id="desktop-user-area">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <!-- Mobile Action Button -->
+            <div class="flex md:hidden items-center space-x-2" id="mobile-action-area">
+                <!-- Preenchido via JS -->
+                <button onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-800 border-b border-slate-700 px-4 pt-2 pb-4 space-y-2">
+            <!-- Preenchido via JS -->
+        </div>
+    </header>
+
+    <!-- Main Viewport Container -->
+    <main class="flex-grow">
+        <div id="app-content"></div>
+    </main>
+
+    <!-- Native-like Bottom Navigation Bar for Mobile -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 z-40 flex justify-around items-center h-16 px-2 text-[10px] text-slate-400" id="mobile-bottom-nav">
+        <!-- Preenchido via JS -->
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-10 mt-auto text-slate-400 text-sm hidden md:block">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white"><i class="fa-solid fa-car-rear text-lg"></i></div>
+                    <span class="text-lg font-bold text-white">AutoShopping Digital</span>
+                </div>
+                <p class="text-slate-400 text-xs leading-relaxed">O maior shopping virtual de automóveis com gestão completa de até 6 fotos por veículo e lojas personalizadas.</p>
+            </div>
+            <div>
+                <h3 class="text-white font-semibold mb-3">Navegação</h3>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#" onclick="navigate('marketplace')" class="hover:text-white transition-colors">Vitrine Geral de Veículos</a></li>
+                    <li><a href="#" onclick="navigate('stores-list')" class="hover:text-white transition-colors">Concessionárias Parceiras</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-semibold mb-3">Área do Lojista / Master</h3>
+                <p class="text-xs text-slate-400 mb-3">Faça login para gerenciar o estoque, fotos e dados da sua loja.</p>
+                <div id="footer-auth-btn"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals Container -->
+
+    <!-- Login Modal (Connected to Back-end or Demo) -->
+    <div id="login-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 class="font-bold text-base text-white flex items-center"><i class="fa-solid fa-right-to-bracket text-blue-400 mr-2"></i>Entrar no Sistema</h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleApiLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail *</label>
+                    <input type="email" id="login-email" required placeholder="admin@autoshopping.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Senha *</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700 text-[11px] text-slate-400">
+                    💡 <strong>Demo rápida:</strong> Use <code class="text-amber-300">admin@autoshopping.com</code> / <code class="text-emerald-300">admin123</code> ou <code class="text-amber-300">marcos@elitemotors.com</code> / <code class="text-emerald-300">loja123</code>.
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-lg">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Car Detail Modal with Gallery (Up to 6 photos) -->
+    <div id="car-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+            <div id="car-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="user-form-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="user-form-title" class="font-bold text-base text-white">Criar Novo Acesso de Usuário</h3>
+                <button onclick="closeUserFormModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="user-form" onsubmit="handleUserFormSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nome Completo *</label>
+                    <input type="text" id="user-name" required placeholder="Ex: Carlos Silva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail de Acesso *</label>
+                    <input type="email" id="user-email" required placeholder="carlos@loja.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Senha *</label>
+                    <input type="text" id="user-password" required placeholder="senha123" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nível de Permissão *</label>
+                    <select id="user-role" onchange="toggleStoreSelectForRole()" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                        <option value="super_admin">Super Admin (Acesso Master)</option>
+                        <option value="store_admin">Lojista (Dono da Loja)</option>
+                        <option value="store_vendor">Vendedor / Equipe</option>
+                    </select>
+                </div>
+                <div id="user-store-container">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Loja Associada *</label>
+                    <select id="user-store-id" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeUserFormModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-lg">Salvar Acesso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Car Modal (Up to 6 photos rule) -->
+    <div id="car-form-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="car-form-title" class="font-bold text-lg text-white">Anunciar Novo Veículo</h3>
+                <button onclick="closeCarFormModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="car-form" onsubmit="handleCarFormSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="edit-car-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Título do Anúncio *</label>
+                        <input type="text" id="car-title" required placeholder="Ex: BMW M3 Competition 3.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Marca *</label>
+                        <input type="text" id="car-brand" required placeholder="Ex: BMW" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Preço (R$) *</label>
+                        <input type="number" id="car-price" required placeholder="Ex: 549900" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Ano *</label>
+                        <input type="number" id="car-year" required placeholder="Ex: 2023" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Quilometragem (km) *</label>
+                        <input type="number" id="car-km" required placeholder="Ex: 12000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="bg-blue-900/30 border border-blue-700/50 rounded-xl p-3.5 text-xs text-blue-200 space-y-1.5">
+                    <div class="font-bold flex items-center text-blue-300"><i class="fa-solid fa-circle-info mr-1.5"></i>Regra de Fotos (Máximo de 6):</div>
+                    <p class="leading-relaxed">Insira os links (URLs) das fotos <strong>separados por vírgula</strong> (Ex: <code class="bg-slate-900 px-1 py-0.5 rounded text-blue-300">https://foto1.jpg, https://foto2.jpg</code>). O sistema aceita no máximo 6 fotos por veículo.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">URLs das Fotos (Separadas por Vírgula - máx. 6) *</label>
+                    <textarea id="car-images-input" rows="3" required placeholder="https://site.com/f1.jpg, https://site.com/f2.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição e Opcionais *</label>
+                    <textarea id="car-desc" rows="3" required placeholder="Descreva os diferenciais, opcionais..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeCarFormModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Cancelar</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-lg">Salvar Anúncio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application JavaScript Logic -->
+    <script>
+        const API_URL = 'https://autoshopping-api.onrender.com'; // Altere se necessário
+
+        // --- Initial Data ---
+        const initialStores = [
+            { id: 1, name: 'Elite Motors', banner: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=300&q=80', description: 'Especializada em veículos seminovos de alto padrão e importados.', whatsapp: '(11) 98765-4321', address: 'São Paulo - SP', rating: 4.9 },
+            { id: 2, name: 'AutoPrático Seminovos', banner: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=300&q=80', description: 'Carros populares e econômicos com financiamento facilitado.', whatsapp: '(21) 99887-6543', address: 'Rio de Janeiro - RJ', rating: 4.8 },
+            { id: 3, name: 'SUV & Cia', banner: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=300&q=80', description: 'Especializada em SUVs, Crossovers e Pick-ups 4x4.', whatsapp: '(31) 97654-3210', address: 'Belo Horizonte - MG', rating: 4.7 },
+            { id: 4, name: 'Speed Garage', banner: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=300&q=80', description: 'Esportivos e alta performance.', whatsapp: '(41) 98877-1122', address: 'Curitiba - PR', rating: 5.0 },
+            { id: 5, name: 'EcoDrive Elétricos', banner: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=300&q=80', description: 'Híbridos e 100% elétricos.', whatsapp: '(19) 99123-4567', address: 'Campinas - SP', rating: 4.9 },
+            { id: 6, name: 'Rota Sul Multimarcas', banner: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1400&q=80', logo: 'https://images.unsplash.com/photo-1541348263662-e082662d82da?auto=format&fit=crop&w=300&q=80', description: 'Tradição e ótimos negócios.', whatsapp: '(51) 98111-2233', address: 'Porto Alegre - RS', rating: 4.6 }
+        ];
+
+        const initialCars = [
+            { id: 101, storeId: 1, title: 'BMW M3 Competition 3.0', brand: 'BMW', price: 549900, year: 2023, km: 12000, images: ['https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80', 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80'], desc: 'Carro impecável, teto em fibra de carbono, escape esportivo M Performance.' },
+            { id: 102, storeId: 2, title: 'Chevrolet Onix Premier Turbo', brand: 'Chevrolet', price: 84900, year: 2022, km: 28000, images: ['https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80'], desc: 'Completo, teto, park assist, único dono.' }
+        ];
+
+        const initialUsers = [
+            { id: 1, name: 'Super Admin', email: 'admin@autoshopping.com', password: 'admin123', role: 'super_admin', storeId: null },
+            { id: 2, name: 'Marcos (Elite Motors)', email: 'marcos@elitemotors.com', password: 'loja123', role: 'store_admin', storeId: 1 }
+        ];
+
+        // --- Local Storage Helpers ---
+        function getStores() {
+            const s = localStorage.getItem('autoshopping_stores');
+            if (!s) { localStorage.setItem('autoshopping_stores', JSON.stringify(initialStores)); return initialStores; }
+            return JSON.parse(s);
+        }
+        function saveStores(st) { localStorage.setItem('autoshopping_stores', JSON.stringify(st)); }
+
+        function getCars() {
+            const c = localStorage.getItem('autoshopping_cars');
+            if (!c) { localStorage.setItem('autoshopping_cars', JSON.stringify(initialCars)); return initialCars; }
+            return JSON.parse(c);
+        }
+        function saveCars(cr) { localStorage.setItem('autoshopping_cars', JSON.stringify(cr)); }
+
+        function getUsers() {
+            const u = localStorage.getItem('autoshopping_users');
+            if (!u) { localStorage.setItem('autoshopping_users', JSON.stringify(initialUsers)); return initialUsers; }
+            return JSON.parse(u);
+        }
+        function saveUsers(us) { localStorage.setItem('autoshopping_users', JSON.stringify(us)); }
+
+        // Active Session State (Inicia deslogado = null)
+        let currentUser = null;
+
+        function getRoleLabel(role) {
+            if (role === 'super_admin') return 'Super Admin (Master)';
+            if (role === 'store_admin') return 'Dono de Loja';
+            if (role === 'store_vendor') return 'Vendedor';
+            return 'Usuário';
+        }
+
+        // --- Navigation ---
+        let currentView = 'marketplace';
+        let currentViewParam = null;
+
+        function navigate(view, param = null) {
+            currentView = view;
+            currentViewParam = param;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(title, msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400 text-xl' : 'fa-solid fa-circle-check text-emerald-400 text-xl';
+
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3500);
+        }
+
+        // --- Authentication ---
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+
+        async function handleApiLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    currentUser = data.user;
+                    closeLoginModal();
+                    showToast('Sessão Iniciada', `Bem-vindo, ${currentUser.name}!`);
+                    render();
+                    return;
+                }
+            } catch (e) { /* Fallback local abaixo */ }
+
+            // Fallback local caso a API não responda
+            const users = getUsers();
+            const found = users.find(u => u.email === email && u.password === password);
+            if (found) {
+                currentUser = found;
+                closeLoginModal();
+                showToast('Sessão Iniciada', `Bem-vindo, ${currentUser.name}!`);
+                render();
+            } else {
+                showToast('Erro de Autenticação', 'E-mail ou senha incorretos.', true);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showToast('Sessão Encerrada', 'Você saiu do sistema.');
+            navigate('marketplace');
+        }
+
+        // --- Dynamic Navigation & UI State (Restrito se deslogado) ---
+        function renderNavigation() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const desktopUserArea = document.getElementById('desktop-user-area');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileBottomNav = document.getElementById('mobile-bottom-nav');
+            const footerAuthBtn = document.getElementById('footer-auth-btn');
+
+            let navLinksHtml = `
+                <button onclick="navigate('marketplace')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-store mr-2"></i>Vitrine Geral
+                </button>
+                <button onclick="navigate('stores-list')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-shop mr-2"></i>Lojas Parceiras
+                </button>
+            `;
+
+            let mobileMenuHtml = `
+                <button onclick="navigate('marketplace'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700">
+                    <i class="fa-solid fa-store mr-2 text-blue-400"></i>Vitrine Geral
+                </button>
+                <button onclick="navigate('stores-list'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700">
+                    <i class="fa-solid fa-shop mr-2 text-indigo-400"></i>Lojas Parceiras
+                </button>
+            `;
+
+            let mobileBottomHtml = `
+                <button onclick="navigate('marketplace')" class="flex flex-col items-center justify-center space-y-1 w-1/2 hover:text-blue-400">
+                    <i class="fa-solid fa-store text-base"></i><span>Vitrine</span>
+                </button>
+                <button onclick="navigate('stores-list')" class="flex flex-col items-center justify-center space-y-1 w-1/2 hover:text-blue-400">
+                    <i class="fa-solid fa-shop text-base"></i><span>Lojas</span>
+                </button>
+            `;
+
+            let userAreaHtml = '';
+
+            if (currentUser) {
+                // Opções restritas exibidas apenas quando LOGADO
+                navLinksHtml += `
+                    <button onclick="navigate('access-management')" class="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-users-gear mr-1.5 text-amber-400"></i>Gestão de Acessos
+                    </button>
+                    <button onclick="navigate('dashboard-select')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors bg-blue-600/10 text-blue-400 border border-blue-500/30 hover:bg-blue-600/20">
+                        <i class="fa-solid fa-gauge-high mr-2"></i>Painel Administrativo
+                    </button>
+                `;
+
+                mobileMenuHtml += `
+                    <button onclick="navigate('access-management'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-amber-400 hover:bg-slate-700">
+                        <i class="fa-solid fa-users-gear mr-2"></i>Gestão de Acessos
+                    </button>
+                    <button onclick="navigate('dashboard-select'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-blue-400 hover:bg-slate-700">
+                        <i class="fa-solid fa-gauge-high mr-2"></i>Painel do Lojista
+                    </button>
+                    <button onclick="logout(); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-slate-700">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i>Sair
+                    </button>
+                `;
+
+                mobileBottomHtml = `
+                    <button onclick="navigate('marketplace')" class="flex flex-col items-center justify-center space-y-1 w-1/4 hover:text-blue-400"><i class="fa-solid fa-store text-base"></i><span>Vitrine</span></button>
+                    <button onclick="navigate('stores-list')" class="flex flex-col items-center justify-center space-y-1 w-1/4 hover:text-blue-400"><i class="fa-solid fa-shop text-base"></i><span>Lojas</span></button>
+                    <button onclick="navigate('access-management')" class="flex flex-col items-center justify-center space-y-1 w-1/4 hover:text-amber-400"><i class="fa-solid fa-users-gear text-base"></i><span>Acessos</span></button>
+                    <button onclick="navigate('dashboard-select')" class="flex flex-col items-center justify-center space-y-1 w-1/4 hover:text-blue-400"><i class="fa-solid fa-gauge-high text-base"></i><span>Painel</span></button>
+                `;
+
+                userAreaHtml = `
+                    <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-user text-amber-400 text-lg"></i>
+                        <div class="text-left">
+                            <span class="text-xs font-bold text-white block leading-tight truncate max-w-[120px]">${currentUser.name}</span>
+                            <span class="text-[10px] text-slate-400 block leading-tight">${getRoleLabel(currentUser.role)}</span>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold">Sair</button>
+                `;
+
+                footerAuthBtn.innerHTML = `<button onclick="logout()" class="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sair da Conta</button>`;
+            } else {
+                // Deslogado: exibe apenas o botão de login
+                mobileMenuHtml += `
+                    <button onclick="openLoginModal(); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-blue-400 hover:bg-slate-700">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i>Entrar no Sistema
+                    </button>
+                `;
+
+                userAreaHtml = `
+                    <button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg flex items-center space-x-2">
+                        <i class="fa-solid fa-right-to-bracket"></i><span>Entrar</span>
+                    </button>
+                `;
+
+                footerAuthBtn.innerHTML = `<button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"><i class="fa-solid fa-right-to-bracket mr-1"></i>Fazer Login</button>`;
+            }
+
+            desktopNav.innerHTML = navLinksHtml;
+            desktopUserArea.innerHTML = userAreaHtml;
+            mobileMenu.innerHTML = mobileMenuHtml;
+            mobileBottomNav.innerHTML = mobileBottomHtml;
+        }
+
+        // --- Main Render Dispatcher ---
+        function render() {
+            renderNavigation();
+            const container = document.getElementById('app-content');
+            container.innerHTML = '';
+
+            if (currentView === 'marketplace') container.innerHTML = renderMarketplaceHTML();
+            else if (currentView === 'store-showroom') container.innerHTML = renderStoreShowroomHTML(currentViewParam);
+            else if (currentView === 'stores-list') container.innerHTML = renderStoresListHTML();
+            else if (currentView === 'access-management') {
+                if (!currentUser) { openLoginModal(); return; }
+                container.innerHTML = renderAccessManagementHTML();
+            }
+            else if (currentView === 'dashboard-select') {
+                if (!currentUser) { openLoginModal(); return; }
+                container.innerHTML = renderDashboardSelectHTML();
+            }
+            else if (currentView === 'dashboard-manage') {
+                if (!currentUser) { openLoginModal(); return; }
+                container.innerHTML = renderDashboardManageHTML(currentViewParam);
+            }
+        }
+
+        // --- VIEW 1: Marketplace ---
+        function renderMarketplaceHTML() {
+            const cars = getCars();
+            const stores = getStores();
+            const brands = [...new Set(cars.map(c => c.brand))];
+
+            return `
+                <div class="bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-b border-slate-800 py-12 px-4 sm:px-6 lg:px-8 mb-8">
+                    <div class="max-w-4xl mx-auto text-center space-y-4">
+                        <span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 text-xs px-3 py-1 rounded-full font-semibold">Shopping Oficial de Veículos</span>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">O Maior Shopping de Carros Online</h1>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">Encontre veículos de qualidade nas nossas concessionárias parceiras.</p>
+                        
+                        <div class="bg-slate-800/90 border border-slate-700 p-3 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-3 mt-6">
+                            <div class="flex-1 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                <input type="text" id="filter-search" oninput="filterCars()" placeholder="Buscar por modelo, marca..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div class="sm:w-48">
+                                <select id="filter-brand" onchange="filterCars()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                                    <option value="">Todas as Marcas</option>
+                                    ${brands.map(b => `<option value="${b}">${b}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                    <div class="flex justify-between items-center mb-6 pt-6 border-t border-slate-800">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Estoque Geral</span>
+                            <h2 class="text-xl md:text-2xl font-bold text-white">Todos os Veículos Anunciados</h2>
+                        </div>
+                        <span id="car-count-badge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700 font-medium">${cars.length} carros disponíveis</span>
+                    </div>
+                    <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${renderCarsCards(cars)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCarsCards(carsList) {
+            const stores = getStores();
+            if (carsList.length === 0) {
+                return `<div class="col-span-full py-16 text-center bg-slate-800/40 border border-slate-800 rounded-2xl"><h3 class="text-lg font-bold text-white mb-1">Nenhum veículo encontrado</h3></div>`;
+            }
+
+            return carsList.map(car => {
+                const store = stores.find(s => s.id == car.storeId) || { name: 'Loja Parceira' };
+                const formattedPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(car.price);
+                const coverImage = (car.images && car.images.length > 0) ? car.images[0] : 'https://placehold.co/600x400/1e293b/cbd5e1?text=Sem+Foto';
+                const photoCount = car.images ? car.images.length : 1;
+
+                return `
+                    <div class="bg-slate-800 border border-slate-700/80 rounded-2xl overflow-hidden shadow-xl flex flex-col group">
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900 cursor-pointer" onclick="openCarModal(${car.id})">
+                            <img src="${coverImage}" alt="${car.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 right-3 bg-slate-900/80 text-amber-400 text-[10px] font-bold px-2 py-1 rounded-full border border-slate-700"><i class="fa-solid fa-camera mr-1"></i>${photoCount}/6</div>
+                            <div class="absolute bottom-3 right-3 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">${formattedPrice}</div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                    <span class="text-blue-400 font-medium cursor-pointer" onclick="navigate('store-showroom', ${car.storeId})">${store.name}</span>
+                                    <span>${car.year} &bull; ${car.km.toLocaleString('pt-BR')} km</span>
+                                </div>
+                                <h3 class="font-bold text-white text-base mb-2 line-clamp-1 cursor-pointer" onclick="openCarModal(${car.id})">${car.title}</h3>
+                                <p class="text-slate-300 text-xs line-clamp-2 mb-4">${car.desc}</p>
+                            </div>
+                            <button onclick="openCarModal(${car.id})" class="w-full bg-slate-700 hover:bg-blue-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2">
+                                <span>Ver Detalhes e Fotos</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterCars() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const brand = document.getElementById('filter-brand').value;
+            const cars = getCars();
+            const filtered = cars.filter(car => car.title.toLowerCase().includes(search) && (brand === '' || car.brand === brand));
+            document.getElementById('cars-grid').innerHTML = renderCarsCards(filtered);
+            document.getElementById('car-count-badge').innerText = `${filtered.length} carros encontrados`;
+        }
+
+        // --- VIEW 2: Store Showroom ---
+        function renderStoreShowroomHTML(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => s.id == storeId) || stores[0];
+            const cars = getCars().filter(c => c.storeId == store.id);
+
+            return `
+                <div class="relative bg-slate-900 border-b border-slate-800">
+                    <div class="h-60 md:h-80 w-full relative overflow-hidden bg-slate-950">
+                        <img src="${store.banner}" alt="${store.name}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+                    </div>
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative -mt-16 sm:-mt-20 pb-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-end space-y-4 sm:space-y-0 sm:space-x-6">
+                            <img src="${store.logo}" alt="Logo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-4 border-slate-900 shadow-2xl bg-slate-800">
+                            <div>
+                                <h1 class="text-2xl md:text-3xl font-extrabold text-white">${store.name}</h1>
+                                <p class="text-slate-300 text-xs md:text-sm max-w-xl leading-relaxed mb-1">${store.description}</p>
+                                <span class="text-xs text-amber-400 font-semibold"><i class="fa-solid fa-star mr-1"></i>Avaliação: ${store.rating || 4.9} / 5.0</span>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/55${store.whatsapp.replace(/\D/g,'')}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-3 rounded-xl transition-all shadow-lg flex items-center space-x-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i><span>WhatsApp da Loja</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 py-10">
+                    <h2 class="text-xl font-bold text-white mb-6">Veículos da ${store.name}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">${renderCarsCards(cars)}</div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 3: Stores Directory ---
+        function renderStoresListHTML() {
+            const stores = getStores();
+            return `
+                <div class="max-w-7xl mx-auto px-4 py-10">
+                    <h1 class="text-2xl font-bold text-white mb-6">Concessionárias Parceiras</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${stores.map(s => `
+                            <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl cursor-pointer hover:border-blue-500" onclick="navigate('store-showroom', ${s.id})">
+                                <h3 class="text-white font-bold text-lg mb-1">${s.name}</h3>
+                                <p class="text-xs text-slate-400 mb-3">${s.address}</p>
+                                <span class="text-xs text-blue-400 font-semibold">Ver Vitrine &rarr;</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 4: Access & User Management (Requer Login) ---
+        function renderAccessManagementHTML() {
+            const users = getUsers();
+            const stores = getStores();
+            return `
+                <div class="max-w-6xl mx-auto px-4 py-10">
+                    <div class="flex justify-between items-center mb-8 pb-4 border-b border-slate-800">
+                        <div>
+                            <h1 class="text-2xl font-extrabold text-white">Gerenciamento de Acessos e Usuários</h1>
+                            <p class="text-slate-400 text-xs mt-1">Crie contas para seus lojistas e vendedores.</p>
+                        </div>
+                        <button onclick="openUserFormModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+                            <i class="fa-solid fa-user-plus mr-1"></i> Criar Novo Usuário
+                        </button>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden shadow-xl divide-y divide-slate-700">
+                        ${users.map(u => `
+                            <div class="p-4 flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">${u.name}</h4>
+                                    <p class="text-xs text-slate-400">${u.email} &bull; Papel: <span class="text-blue-300">${getRoleLabel(u.role)}</span></p>
+                                </div>
+                                ${u.id !== 1 ? `<button onclick="deleteUser(${u.id})" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 5: Dashboard Store Selector (Requer Login) ---
+        function renderDashboardSelectHTML() {
+            const stores = getStores();
+            let allowedStores = stores;
+            if (currentUser && currentUser.role !== 'super_admin' && currentUser.storeId) {
+                allowedStores = stores.filter(s => s.id == currentUser.storeId);
+            }
+            return `
+                <div class="max-w-5xl mx-auto px-4 py-10">
+                    <h1 class="text-2xl font-extrabold text-white mb-2">Painel Administrativo</h1>
+                    <p class="text-slate-400 text-xs mb-6">Selecione a concessionária que deseja gerenciar:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${allowedStores.map(s => `
+                            <div onclick="navigate('dashboard-manage', ${s.id})" class="bg-slate-800 border border-slate-700 p-5 rounded-2xl cursor-pointer hover:border-blue-500 shadow-lg">
+                                <h4 class="font-bold text-white text-base mb-1">${s.name}</h4>
+                                <p class="text-xs text-slate-400">${s.address}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 6: Dashboard Manager (Requer Login) ---
+        function renderDashboardManageHTML(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => s.id == storeId) || stores[0];
+            const cars = getCars().filter(c => c.storeId == store.id);
+
+            return `
+                <div class="max-w-7xl mx-auto px-4 py-8">
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-xl mb-8 flex justify-between items-center">
+                        <div>
+                            <h1 class="text-lg font-bold text-white">Painel: ${store.name}</h1>
+                            <p class="text-xs text-slate-400">Gerencie o estoque (até 6 fotos) e dados da loja.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openAddCarModal(${store.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+                                <i class="fa-solid fa-plus mr-1"></i> Anunciar Carro
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl">
+                        <h3 class="text-white font-bold text-sm mb-4">Veículos Cadastrados (${cars.length})</h3>
+                        <div class="space-y-3">
+                            ${cars.length === 0 ? '<p class="text-xs text-slate-500">Nenhum veículo cadastrado nesta loja.</p>' : cars.map(car => `
+                                <div class="bg-slate-900 border border-slate-700 p-3 rounded-xl flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="${car.images ? car.images[0] : car.image}" class="w-16 h-12 rounded object-cover">
+                                        <div>
+                                            <h4 class="font-bold text-white text-xs">${car.title}</h4>
+                                            <p class="text-[11px] text-slate-400">R$ ${car.price.toLocaleString('pt-BR')} &bull; ${car.images ? car.images.length : 1} foto(s)</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="deleteCar(${car.id})" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Car Detail Modal with Full Gallery (Up to 6 Photos) ---
+        function openCarModal(carId) {
+            const cars = getCars();
+            const stores = getStores();
+            const car = cars.find(c => c.id == carId);
+            if (!car) return;
+            const store = stores.find(s => s.id == car.storeId) || { name: 'Loja Oficial', whatsapp: '(11) 99999-9888' };
+            const images = car.images && car.images.length > 0 ? car.images : [car.image || 'https://placehold.co/800x600/1e293b/cbd5e1?text=Sem+Foto'];
+            const fmtPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(car.price);
+
+            const modalContent = document.getElementById('car-modal-content');
+            modalContent.innerHTML = `
+                <div class="relative bg-slate-900 h-72 sm:h-96">
+                    <img id="active-car-preview" src="${images[0]}" class="w-full h-full object-cover">
+                    <button onclick="closeCarModal()" class="absolute top-4 right-4 bg-slate-900/80 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <div class="absolute bottom-4 left-4 bg-blue-600 text-white font-bold px-4 py-1.5 rounded-xl text-sm shadow-lg">${fmtPrice}</div>
+                </div>
+                ${images.length > 1 ? `
+                    <div class="bg-slate-950 p-3 flex space-x-2 overflow-x-auto border-t border-slate-800">
+                        ${images.map((img) => `
+                            <img src="${img}" onclick="document.getElementById('active-car-preview').src='${img}'" class="w-16 h-12 rounded-lg object-cover cursor-pointer border-2 border-slate-700 hover:border-blue-500 transition-all flex-shrink-0">
+                        `).join('')}
+                    </div>
+                ` : ''}
+                <div class="p-6 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">${car.brand} &bull; Ano ${car.year}</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">${car.title}</h2>
+                        </div>
+                        <span class="text-xs bg-slate-900 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700">${car.km.toLocaleString('pt-BR')} km</span>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">${car.desc}</p>
+                    <div class="pt-4 border-t border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div class="text-xs text-slate-400">Loja: <strong class="text-white">${store.name}</strong></div>
+                        <a href="https://wa.me/55${store.whatsapp.replace(/\D/g,'')}?text=Olá,%20tenho%20interesse%20no%20veículo:%20${encodeURIComponent(car.title)}" target="_blank" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-6 py-3 rounded-xl shadow-lg flex items-center justify-center space-x-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i><span>Negociar via WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+            document.getElementById('car-modal').classList.remove('hidden');
+        }
+
+        function closeCarModal() { document.getElementById('car-modal').classList.add('hidden'); }
+
+        // --- Car & User Form Handlers ---
+        let activeStoreIdForCar = null;
+
+        function openAddCarModal(storeId) {
+            activeStoreIdForCar = storeId;
+            document.getElementById('car-form-title').innerText = 'Anunciar Novo Veículo';
+            document.getElementById('edit-car-id').value = '';
+            document.getElementById('car-form').reset();
+            document.getElementById('car-form-modal').classList.remove('hidden');
+        }
+
+        function closeCarFormModal() { document.getElementById('car-form-modal').classList.add('hidden'); }
+
+        function handleCarFormSubmit(event) {
+            event.preventDefault();
+            const title = document.getElementById('car-title').value;
+            const brand = document.getElementById('car-brand').value;
+            const price = parseFloat(document.getElementById('car-price').value);
+            const year = parseInt(document.getElementById('car-year').value);
+            const km = parseInt(document.getElementById('car-km').value);
+            const desc = document.getElementById('car-desc').value;
+            const rawImages = document.getElementById('car-images-input').value;
+
+            let imagesList = rawImages.split(',').map(url => url.trim()).filter(url => url.length > 0);
+            if (imagesList.length === 0) { showToast('Erro', 'Informe ao menos uma foto.', true); return; }
+            if (imagesList.length > 6) { alert('Máximo de 6 fotos permitidas. Serão salvas apenas as 6 primeiras.'); imagesList = imagesList.slice(0, 6); }
+
+            let cars = getCars();
+            const newId = cars.length > 0 ? Math.max(...cars.map(c => c.id)) + 1 : 101;
+            cars.push({ id: newId, storeId: activeStoreIdForCar, title, brand, price, year, km, desc, images: imagesList, image: imagesList[0] });
+            saveCars(cars);
+            closeCarFormModal();
+            showToast('Sucesso', 'Veículo anunciado!');
+            render();
+        }
+
+        function deleteCar(carId) {
+            if (!confirm('Deseja excluir este veículo?')) return;
+            let cars = getCars().filter(c => c.id != carId);
+            saveCars(cars);
+            showToast('Excluído', 'Veículo removido.');
+            render();
+        }
+
+        function openUserFormModal() {
+            const stores = getStores();
+            document.getElementById('user-store-id').innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('user-form').reset();
+            document.getElementById('user-form-modal').classList.remove('hidden');
+        }
+
+        function closeUserFormModal() { document.getElementById('user-form-modal').classList.add('hidden'); }
+
+        function toggleStoreSelectForRole() {
+            const role = document.getElementById('user-role').value;
+            document.getElementById('user-store-container').style.display = role === 'super_admin' ? 'none' : 'block';
+        }
+
+        function handleUserFormSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('user-name').value;
+            const email = document.getElementById('user-email').value;
+            const password = document.getElementById('user-password').value;
+            const role = document.getElementById('user-role').value;
+            const storeId = role === 'super_admin' ? null : parseInt(document.getElementById('user-store-id').value);
+
+            let users = getUsers();
+            const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+            users.push({ id: newId, name, email, password, role, storeId });
+            saveUsers(users);
+            closeUserFormModal();
+            showToast('Sucesso', 'Usuário criado!');
+            render();
+        }
+
+        function deleteUser(userId) {
+            let users = getUsers().filter(u => u.id != userId);
+            saveUsers(users);
+            showToast('Removido', 'Usuário excluído.');
+            render();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { render(); });
+    </script>
+</body>
+</html>
