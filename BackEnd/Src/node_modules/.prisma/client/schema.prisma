@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("store_admin") // "super_admin" | "store_admin" | "store_vendor"
+  storeId   String?  @db.ObjectId
+  store     Store?   @relation(fields: [storeId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Store {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  banner      String
+  logo        String
+  description String
+  whatsapp    String
+  address     String
+  rating      Float    @default(5.0)
+  active      Boolean  @default(true) // Controle de locação ativa/bloqueada
+  users       User[]
+  cars        Car[]
+  createdAt   DateTime @default(now())
+}
+
+model Car {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  brand     String
+  price     Float
+  year      Int
+  km        Int
+  desc      String
+  images    String[] // Array de URLs do Cloudinary (máx. 6)
+  storeId   String   @db.ObjectId
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
