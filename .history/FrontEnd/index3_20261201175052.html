@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoShopping Digital - O Shopping de Carros Online</title>
+
+    <!-- PWA / Mobile Web App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="application-name" content="AutoShopping">
+    <meta name="apple-mobile-web-app-title" content="AutoShopping">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .touch-action-manipulation { touch-action: manipulation; }
+    </style>
+</head>
+
+<body class="h-full bg-slate-900 text-slate-100 flex flex-col font-sans selection:bg-blue-500 selection:text-white pb-16 md:pb-0">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-20 md:bottom-5 right-5 z-50 transform translate-y-32 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+        <div>
+            <h4 id="toast-title" class="font-bold text-xs sm:text-sm text-white">Sucesso</h4>
+            <p id="toast-msg" class="text-[11px] sm:text-xs text-slate-300">Ação realizada com sucesso.</p>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigate('marketplace')">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-blue-500/20 text-white">
+                    <i class="fa-solid fa-car-rear text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-white block">AutoShopping<span class="text-blue-500"> Digital</span></span>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-1">
+                <button onclick="navigate('marketplace')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-store mr-2"></i>Vitrine Geral
+                </button>
+                <button onclick="navigate('stores-list')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-shop mr-2"></i>Lojas Parceiras
+                </button>
+                <button id="nav-access-btn" onclick="navigate('access-management')" class="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-users-gear mr-1.5 text-amber-400"></i>Gestão de Acessos
+                </button>
+                <button id="nav-dashboard-btn" onclick="navigate('dashboard-select')" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors bg-blue-600/10 text-blue-400 border border-blue-500/30 hover:bg-blue-600/20">
+                    <i class="fa-solid fa-gauge-high mr-2"></i>Painel Administrativo
+                </button>
+            </nav>
+
+            <!-- User Session / Quick Login Indicator -->
+            <div class="hidden sm:flex items-center space-x-2.5">
+                <div id="current-user-badge" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center space-x-2 cursor-pointer hover:border-slate-600" onclick="openLoginSwitcherModal()">
+                    <!-- Rendered dynamically -->
+                </div>
+                <button id="header-credentials-btn" onclick="toggleCredentialsModal(true)" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Ver Senhas</span>
+                </button>
+                <button id="header-logout-btn" onclick="logoutUser()" title="Deslogar / Modo Público" class="bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
+
+            <!-- Mobile Action Button -->
+            <div class="flex md:hidden items-center space-x-2">
+                <button onclick="openLoginSwitcherModal()" class="p-2 rounded-xl bg-slate-800 text-amber-400 border border-slate-700 text-xs flex items-center space-x-1">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="mobile-role-text" class="text-[10px] text-white">Login</span>
+                </button>
+                <button id="mobile-header-logout-btn" onclick="logoutUser()" title="Deslogar" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/30 text-xs">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+                <button onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-800 border-b border-slate-700 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="navigate('marketplace'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700">
+                <i class="fa-solid fa-store mr-2 text-blue-400"></i>Vitrine Geral
+            </button>
+            <button onclick="navigate('stores-list'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700">
+                <i class="fa-solid fa-shop mr-2 text-indigo-400"></i>Lojas Parceiras
+            </button>
+            <button id="mobile-menu-access-btn" onclick="navigate('access-management'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-amber-400 hover:bg-slate-700">
+                <i class="fa-solid fa-users-gear mr-2"></i>Gestão de Acessos & Usuários
+            </button>
+            <button id="mobile-menu-dashboard-btn" onclick="navigate('dashboard-select'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-blue-400 hover:bg-slate-700">
+                <i class="fa-solid fa-gauge-high mr-2"></i>Painel do Lojista
+            </button>
+            <button id="mobile-menu-credentials-btn" onclick="toggleCredentialsModal(true); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-amber-400 hover:bg-slate-700">
+                <i class="fa-solid fa-key mr-2"></i>Ver Senhas Cadastradas (Master)
+            </button>
+            <button id="mobile-menu-logout-btn" onclick="logoutUser(); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-slate-700">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i>Sair da Conta (Modo Público)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Viewport Container -->
+    <main class="flex-grow">
+        <div id="app-content"></div>
+    </main>
+
+    <!-- Native-like Bottom Navigation Bar for Mobile -->
+    <div id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 z-40 flex justify-around items-center h-16 px-2 text-[10px] text-slate-400">
+        <button onclick="navigate('marketplace')" class="flex-1 flex flex-col items-center justify-center space-y-1 hover:text-blue-400">
+            <i class="fa-solid fa-store text-base"></i>
+            <span>Vitrine</span>
+        </button>
+        <button onclick="navigate('stores-list')" class="flex-1 flex flex-col items-center justify-center space-y-1 hover:text-blue-400">
+            <i class="fa-solid fa-shop text-base"></i>
+            <span>Lojas</span>
+        </button>
+        <button id="bottom-nav-access-btn" onclick="navigate('access-management')" class="flex-1 flex flex-col items-center justify-center space-y-1 hover:text-amber-400">
+            <i class="fa-solid fa-users-gear text-base"></i>
+            <span>Acessos</span>
+        </button>
+        <button id="bottom-nav-dashboard-btn" onclick="navigate('dashboard-select')" class="flex-1 flex flex-col items-center justify-center space-y-1 hover:text-blue-400">
+            <i class="fa-solid fa-gauge-high text-base"></i>
+            <span>Painel</span>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-10 mt-auto text-slate-400 text-sm hidden md:block">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i class="fa-solid fa-car-rear text-lg"></i>
+                    </div>
+                    <span class="text-lg font-bold text-white">AutoShopping Digital</span>
+                </div>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    O maior shopping virtual de automóveis. Conectamos concessionárias de destaque com gestão completa de até 6 fotos por veículo, acessos e lojas personalizadas.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-white font-semibold mb-3">Navegação do Shopping</h3>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#" onclick="navigate('marketplace'); return false;" class="hover:text-white transition-colors">Vitrine Geral de Veículos</a></li>
+                    <li><a href="#" onclick="navigate('stores-list'); return false;" class="hover:text-white transition-colors">Lojas Parceiras</a></li>
+                    <li id="footer-access-link"><a href="#" onclick="navigate('access-management'); return false;" class="hover:text-white transition-colors">Gestão de Usuários & Logins</a></li>
+                    <li id="footer-dashboard-link"><a href="#" onclick="navigate('dashboard-select'); return false;" class="hover:text-white transition-colors">Área do Lojista / Painel Admin</a></li>
+                </ul>
+            </div>
+            <div id="footer-master-box">
+                <h3 class="text-white font-semibold mb-3">Acesso Rápido Master</h3>
+                <p class="text-xs text-slate-400 mb-3">Consulte todas as contas cadastradas no sistema ou crie novos acessos com permissões customizadas.</p>
+                <button onclick="toggleCredentialsModal(true)" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-2 shadow-lg shadow-amber-600/20">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Ver Usuários Cadastrados</span>
+                </button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-slate-900 text-center text-xs text-slate-500">
+            &copy; 2026 AutoShopping Digital. Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- Modals Container -->
+
+    <!-- Credentials Modal (Master view of users) -->
+    <div id="credentials-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 class="font-bold text-base text-white flex items-center">
+                    <i class="fa-solid fa-key text-amber-400 mr-2"></i>Usuários Cadastrados no Sistema
+                </h3>
+                <button onclick="toggleCredentialsModal(false)" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200">
+                    <i class="fa-solid fa-circle-info mr-1"></i> As senhas são protegidas com hash no banco de dados. Para entrar com outra conta, use o modal de login com e-mail e senha.
+                </div>
+                <div id="credentials-list" class="space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-900/50 border-t border-slate-700 flex justify-end">
+                <button onclick="toggleCredentialsModal(false)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition-colors">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Car Detail Modal -->
+    <div id="car-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+            <div id="car-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Real Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 class="font-bold text-base text-white flex items-center">
+                    <i class="fa-solid fa-user-shield text-amber-400 mr-2"></i>Entrar na Conta
+                </h3>
+                <button onclick="closeLoginSwitcherModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="real-login-form" onsubmit="handleRealLoginSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail *</label>
+                    <input type="email" id="login-email" required placeholder="seu@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Senha *</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold py-3 rounded-xl transition-colors shadow-lg shadow-blue-500/20">
+                    Entrar
+                </button>
+                <div id="modal-logout-section" class="pt-3 border-t border-slate-700 flex justify-between items-center hidden">
+                    <span class="text-xs text-slate-400">Sessão ativa:</span>
+                    <button type="button" onclick="logoutUser(); closeLoginSwitcherModal();" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors flex items-center space-x-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Deslogar (Modo Público)</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Store Modal -->
+    <div id="store-form-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="store-form-title" class="font-bold text-base text-white flex items-center">
+                    <i class="fa-solid fa-shop text-blue-400 mr-2"></i>Cadastrar Nova Loja
+                </h3>
+                <button onclick="closeStoreFormModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="store-form" onsubmit="handleStoreFormSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="edit-store-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nome da Concessionária / Loja *</label>
+                    <input type="text" id="modal-store-name" required placeholder="Ex: Prime Auto Center" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp *</label>
+                        <input type="text" id="modal-store-whatsapp" required placeholder="Ex: (21) 99999-8888" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Endereço (Cidade - UF) *</label>
+                        <input type="text" id="modal-store-address" required placeholder="Ex: Rio de Janeiro - RJ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-300">Banner / Outdoor (Arquivo ou URL) *</label>
+                        <input type="file" id="modal-store-banner-file" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                        <input type="url" id="modal-store-banner" placeholder="Ou cole a URL do banner https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Avaliação (0 a 5)</label>
+                        <input type="number" step="0.1" min="0" max="5" id="modal-store-rating" value="5.0" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300">Logotipo da Loja (Arquivo ou URL) *</label>
+                    <input type="file" id="modal-store-logo-file" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                    <input type="url" id="modal-store-logo" placeholder="Ou cole a URL do logotipo https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição da Loja *</label>
+                    <textarea id="modal-store-desc" rows="3" required placeholder="Especialidade, diferenciais e garantias da loja..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeStoreFormModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-500/20">Salvar Loja</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="user-form-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="user-form-title" class="font-bold text-base text-white">Criar Novo Acesso de Usuário</h3>
+                <button onclick="closeUserFormModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="user-form" onsubmit="handleUserFormSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nome Completo *</label>
+                    <input type="text" id="user-name" required placeholder="Ex: Carlos Silva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail de Acesso *</label>
+                    <input type="email" id="user-email" required placeholder="carlos@loja.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Senha de Acesso *</label>
+                    <input type="text" id="user-password" required placeholder="Ex: senha123" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nível de Permissão / Papel *</label>
+                    <select id="user-role" onchange="toggleStoreSelectForRole()" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                        <option value="super_admin">Super Admin (Acesso Master)</option>
+                        <option value="store_admin">Lojista (Dono da Loja)</option>
+                        <option value="store_vendor">Vendedor / Equipe da Loja</option>
+                    </select>
+                </div>
+                <div id="user-store-container">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Loja Associada *</label>
+                    <select id="user-store-id" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeUserFormModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-500/20">Salvar Acesso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Car Modal -->
+    <div id="car-form-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="car-form-title" class="font-bold text-lg text-white">Anunciar Novo Veículo</h3>
+                <button onclick="closeCarFormModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="car-form" onsubmit="handleCarFormSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="edit-car-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Título do Anúncio *</label>
+                        <input type="text" id="car-title" required placeholder="Ex: BMW M3 Competition 3.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Marca *</label>
+                        <input type="text" id="car-brand" required placeholder="Ex: BMW" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Preço (R$) *</label>
+                        <input type="number" id="car-price" required placeholder="Ex: 549900" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Ano *</label>
+                        <input type="number" id="car-year" required placeholder="Ex: 2023" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Quilometragem (km) *</label>
+                        <input type="number" id="car-km" required placeholder="Ex: 12000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Explicação sobre o uso de Upload ou URLs e Limite de 6 Fotos -->
+                <div class="bg-blue-900/30 border border-blue-700/50 rounded-xl p-3.5 text-xs text-blue-200 space-y-2">
+                    <div class="font-bold flex items-center text-blue-300"><i class="fa-solid fa-circle-info mr-1.5 text-blue-400"></i>Regra e Formato das Fotos (Máximo de 6):</div>
+                    <p class="leading-relaxed">
+                        Cada veículo aceita <strong>no máximo 6 fotos</strong> (1 capa + 5 da galeria). Você pode <strong>subir imagens direto do aparelho</strong> ou inserir as URLs das fotos <strong>separadas por vírgula</strong> (Ex: <code class="bg-slate-900 px-1.5 py-0.5 rounded text-blue-300">https://foto1.jpg, https://foto2.jpg</code>).
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Subir Imagens do Dispositivo (máx. 6 no total)</label>
+                    <input type="file" id="car-file-input" accept="image/*" multiple onchange="handleCarFilesSelected(event)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                    <div id="car-photos-preview" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-2.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ou URLs das Fotos (Separadas por Vírgula - máx. 6)</label>
+                    <textarea id="car-images-input" rows="2" placeholder="https://exemplo.com/foto1.jpg, https://exemplo.com/foto2.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição e Opcionais *</label>
+                    <textarea id="car-desc" rows="3" required placeholder="Descreva os diferenciais, opcionais, revisões..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeCarFormModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors">Cancelar</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-500/20">Salvar Anúncio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application JavaScript Logic (Backend API Integration) -->
+    <script>
+        const API_URL = 'https://autoshoppingbackend.onrender.com/api';
+        const TOKEN_KEY = 'autoshopping_jwt_token';
+        const USER_KEY = 'autoshopping_auth_user';
+
+        let storesCache = [];
+        let carsCache = [];
+        let usersCache = [];
+
+        function getToken() {
+            return localStorage.getItem(TOKEN_KEY);
+        }
+
+        function setSession(token, user) {
+            if (token && user) {
+                localStorage.setItem(TOKEN_KEY, token);
+                localStorage.setItem(USER_KEY, JSON.stringify(user));
+                currentUser = user;
+            } else {
+                localStorage.removeItem(TOKEN_KEY);
+                localStorage.removeItem(USER_KEY);
+                currentUser = null;
+            }
+        }
+
+        function loadSavedSession() {
+            const token = localStorage.getItem(TOKEN_KEY);
+            const rawUser = localStorage.getItem(USER_KEY);
+            if (!token || !rawUser) return null;
+            try {
+                return JSON.parse(rawUser);
+            } catch {
+                return null;
+            }
+        }
+
+        let currentUser = loadSavedSession();
+
+        async function apiRequest(endpoint, options = {}) {
+            const token = getToken();
+            const headers = { ...(options.headers || {}) };
+
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+                headers['Content-Type'] = 'application/json';
+            }
+
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                ...options,
+                headers
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data.error || `Erro HTTP ${response.status}`);
+            }
+            return data;
+        }
+
+        async function refreshData() {
+            try {
+                const isMaster = currentUser && currentUser.role === 'super_admin';
+                const [stores, cars] = await Promise.all([
+                    apiRequest(isMaster ? '/stores?all=true' : '/stores'),
+                    apiRequest('/cars')
+                ]);
+                storesCache = Array.isArray(stores) ? stores : [];
+                carsCache = Array.isArray(cars) ? cars : [];
+
+                if (isMaster) {
+                    const users = await apiRequest('/auth/users');
+                    usersCache = Array.isArray(users) ? users : [];
+                } else {
+                    usersCache = [];
+                }
+            } catch (err) {
+                showToast('Erro de Conexão', err.message || 'Não foi possível conectar à API.', true);
+            }
+        }
+
+        function getStores() { return storesCache; }
+        function getCars() { return carsCache; }
+        function getUsers() { return usersCache; }
+
+        async function handleRealLoginSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const data = await apiRequest('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+                setSession(data.token, data.user);
+                closeLoginSwitcherModal();
+                document.getElementById('real-login-form').reset();
+                showToast('Login Realizado', `Conectado como: ${currentUser.name} (${getRoleLabel(currentUser.role)})`);
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Falha no Login', err.message || 'E-mail ou senha incorretos.', true);
+            }
+        }
+
+        async function logoutUser() {
+            setSession(null, null);
+            usersCache = [];
+            showToast('Sessão Encerrada', 'Você saiu da conta. Modo de navegação pública ativo.');
+            if (['access-management', 'dashboard-select', 'dashboard-manage'].includes(currentView)) {
+                currentView = 'marketplace';
+                currentViewParam = null;
+            }
+            await refreshData();
+            render();
+        }
+
+        function getRoleLabel(role) {
+            if (role === 'super_admin') return 'Super Admin (Master)';
+            if (role === 'store_admin') return 'Dono de Loja';
+            if (role === 'store_vendor') return 'Vendedor';
+            return 'Visitante';
+        }
+
+        // --- Navigation ---
+        let currentView = 'marketplace';
+        let currentViewParam = null;
+
+        async function navigate(view, param = null) {
+            if (!currentUser && ['access-management', 'dashboard-select', 'dashboard-manage'].includes(view)) {
+                showToast('Acesso Restrito', 'Faça login para acessar a área administrativa.', true);
+                openLoginSwitcherModal();
+                return;
+            }
+            currentView = view;
+            currentViewParam = param;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            await refreshData();
+            render();
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(title, msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400 text-xl' : 'fa-solid fa-circle-check text-emerald-400 text-xl';
+
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3500);
+        }
+
+        // --- Credentials Modal ---
+        async function toggleCredentialsModal(show = true) {
+            const modal = document.getElementById('credentials-modal');
+            if (show) {
+                if (!currentUser || currentUser.role !== 'super_admin') {
+                    showToast('Acesso Master', 'Faça login como Super Admin para consultar os usuários cadastrados.', true);
+                    openLoginSwitcherModal();
+                    return;
+                }
+                await refreshData();
+                renderCredentialsContent();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderCredentialsContent() {
+            const users = getUsers();
+            const container = document.getElementById('credentials-list');
+            container.innerHTML = users.map(u => `
+                <div class="bg-slate-900 border border-slate-700/80 p-3.5 rounded-xl flex items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-white text-xs">${u.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-blue-600/20 text-blue-300 border border-blue-500/30">${getRoleLabel(u.role)}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1 font-mono">E-mail: <span class="text-amber-300">${u.email}</span> | ID: <span class="text-slate-300">${u.id}</span></p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Render Header Badge & Auth Visibility ---
+        function renderUserBadge() {
+            const badge = document.getElementById('current-user-badge');
+            const mobileText = document.getElementById('mobile-role-text');
+            const isLoggedIn = Boolean(currentUser);
+            const isMaster = isLoggedIn && currentUser.role === 'super_admin';
+
+            const authOnlyElements = [
+                'nav-access-btn',
+                'nav-dashboard-btn',
+                'header-logout-btn',
+                'mobile-header-logout-btn',
+                'mobile-menu-access-btn',
+                'mobile-menu-dashboard-btn',
+                'mobile-menu-logout-btn',
+                'bottom-nav-access-btn',
+                'bottom-nav-dashboard-btn',
+                'footer-access-link',
+                'footer-dashboard-link'
+            ];
+
+            authOnlyElements.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !isLoggedIn);
+            });
+
+            const masterOnlyElements = [
+                'header-credentials-btn',
+                'mobile-menu-credentials-btn',
+                'footer-master-box'
+            ];
+            masterOnlyElements.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !isMaster);
+            });
+
+            if (!isLoggedIn) {
+                badge.innerHTML = `
+                    <i class="fa-solid fa-right-to-bracket text-blue-400 text-base"></i>
+                    <div class="text-left">
+                        <span class="text-xs font-bold text-white block leading-tight">Entrar</span>
+                        <span class="text-[10px] text-slate-400 block leading-tight">Modo Público</span>
+                    </div>
+                `;
+                if (mobileText) mobileText.innerText = 'Entrar';
+                return;
+            }
+
+            const color = currentUser.role === 'super_admin' ? 'text-amber-400' : currentUser.role === 'store_admin' ? 'text-blue-400' : 'text-emerald-400';
+
+            badge.innerHTML = `
+                <i class="fa-solid fa-circle-user ${color} text-lg"></i>
+                <div class="text-left">
+                    <span class="text-xs font-bold text-white block leading-tight truncate max-w-[120px]">${currentUser.name}</span>
+                    <span class="text-[10px] text-slate-400 block leading-tight">${getRoleLabel(currentUser.role)}</span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-1"></i>
+            `;
+            if (mobileText) mobileText.innerText = currentUser.name.split(' ')[0];
+        }
+
+        // --- Main Render Dispatcher ---
+        function render() {
+            renderUserBadge();
+            const container = document.getElementById('app-content');
+            container.innerHTML = '';
+
+            if (currentView === 'marketplace') container.innerHTML = renderMarketplaceHTML();
+            else if (currentView === 'store-showroom') container.innerHTML = renderStoreShowroomHTML(currentViewParam);
+            else if (currentView === 'stores-list') container.innerHTML = renderStoresListHTML();
+            else if (currentView === 'access-management' && currentUser) container.innerHTML = renderAccessManagementHTML();
+            else if (currentView === 'dashboard-select' && currentUser) container.innerHTML = renderDashboardSelectHTML();
+            else if (currentView === 'dashboard-manage' && currentUser) container.innerHTML = renderDashboardManageHTML(currentViewParam);
+            else {
+                currentView = 'marketplace';
+                container.innerHTML = renderMarketplaceHTML();
+            }
+        }
+
+        // --- VIEW 1: Marketplace ---
+        function renderMarketplaceHTML() {
+            const cars = getCars();
+            const stores = getStores();
+            const brands = [...new Set(cars.map(c => c.brand).filter(Boolean))];
+
+            return `
+                <div class="bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-b border-slate-800 py-12 px-4 sm:px-6 lg:px-8 mb-8">
+                    <div class="max-w-4xl mx-auto text-center space-y-4">
+                        <span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 text-xs px-3 py-1 rounded-full font-semibold">Shopping Oficial de Veículos</span>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">O Maior Shopping de Carros Online</h1>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">Encontre o seu próximo veículo entre as ${stores.length} concessionárias oficiais com gerenciamento completo de estoque e fotos.</p>
+                        
+                        <!-- Search & Filters -->
+                        <div class="bg-slate-800/90 border border-slate-700 p-3 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-3 mt-6">
+                            <div class="flex-1 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                <input type="text" id="filter-search" oninput="filterCars()" placeholder="Buscar por modelo, marca ou opcionais..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div class="sm:w-48">
+                                <select id="filter-brand" onchange="filterCars()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                                    <option value="">Todas as Marcas</option>
+                                    ${brands.map(b => `<option value="${b}">${b}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="sm:w-52">
+                                <select id="filter-store" onchange="filterCars()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                                    <option value="">Todas as Lojas (${stores.length})</option>
+                                    ${stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stores Quick Carousel -->
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold text-white flex items-center"><i class="fa-solid fa-shop text-blue-400 mr-2"></i>Concessionárias Parceiras</h2>
+                        <button onclick="navigate('stores-list')" class="text-xs text-blue-400 hover:underline font-semibold">Ver todas (${stores.length})</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${stores.map(store => `
+                            <div onclick="navigate('store-showroom', '${store.id}')" class="bg-slate-800 border border-slate-700/80 rounded-2xl overflow-hidden hover:border-blue-500 transition-all cursor-pointer shadow-xl flex flex-col group">
+                                <div class="h-36 relative overflow-hidden bg-slate-900">
+                                    <img src="${store.banner}" alt="${store.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/1200x400/0f172a/cbd5e1?text=${encodeURIComponent(store.name)}'">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                                    <div class="absolute top-3 right-3 bg-slate-900/80 px-2.5 py-1 rounded-full text-[11px] font-semibold text-amber-400 border border-amber-400/30">
+                                        <i class="fa-solid fa-star mr-1"></i> ${store.rating}
+                                    </div>
+                                    <div class="absolute bottom-3 left-4 flex items-center space-x-3">
+                                        <img src="${store.logo}" alt="Logo" class="w-12 h-12 rounded-xl object-cover border-2 border-slate-800 bg-slate-800" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Loja'">
+                                        <div>
+                                            <h3 class="font-bold text-white text-base leading-snug">${store.name}</h3>
+                                            <span class="text-[11px] text-slate-300 flex items-center"><i class="fa-solid fa-location-dot text-blue-400 mr-1"></i>${store.address}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 flex-1 flex flex-col justify-between">
+                                    <p class="text-slate-300 text-xs line-clamp-2 mb-4">${store.description}</p>
+                                    <div class="flex items-center justify-between pt-3 border-t border-slate-700/60 text-xs">
+                                        <span class="text-blue-400 font-semibold"><i class="fa-solid fa-car mr-1"></i>${cars.filter(c => String(c.storeId) === String(store.id)).length} veículos</span>
+                                        <span class="bg-blue-600/20 text-blue-300 px-3 py-1.5 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">Entrar na Loja</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Vehicles Inventory Section -->
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                    <div class="flex justify-between items-center mb-6 pt-6 border-t border-slate-800">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Estoque Geral</span>
+                            <h2 class="text-xl md:text-2xl font-bold text-white">Todos os Veículos Anunciados</h2>
+                        </div>
+                        <span id="car-count-badge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700 font-medium">${cars.length} carros disponíveis</span>
+                    </div>
+                    <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${renderCarsCards(cars)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCarsCards(carsList) {
+            const stores = getStores();
+            if (carsList.length === 0) {
+                return `
+                    <div class="col-span-full py-16 text-center bg-slate-800/40 border border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-car-burst text-4xl text-slate-600 mb-3"></i>
+                        <h3 class="text-lg font-bold text-white mb-1">Nenhum veículo encontrado</h3>
+                        <p class="text-slate-400 text-xs">Tente mudar os filtros de busca para encontrar o carro desejado.</p>
+                    </div>
+                `;
+            }
+
+            return carsList.map(car => {
+                const store = car.store || stores.find(s => String(s.id) === String(car.storeId)) || { name: 'Loja Parceira' };
+                const formattedPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(car.price);
+                const coverImage = (car.images && car.images.length > 0) ? car.images[0] : (car.image || 'https://placehold.co/600x400/1e293b/cbd5e1?text=Sem+Foto');
+
+                return `
+                    <div class="bg-slate-800 border border-slate-700/80 rounded-2xl overflow-hidden hover:border-slate-600 transition-all shadow-xl flex flex-col group">
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
+                            <img src="${coverImage}" alt="${car.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/600x400/1e293b/cbd5e1?text=Sem+Foto'">
+                            <div class="absolute top-3 left-3 bg-slate-900/80 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-700">${car.brand}</div>
+                            <div class="absolute top-3 right-3 bg-slate-900/80 text-amber-400 text-[10px] font-bold px-2 py-1 rounded-full border border-slate-700"><i class="fa-solid fa-camera mr-1"></i>${car.images ? car.images.length : 1}/6</div>
+                            <div class="absolute bottom-3 right-3 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">${formattedPrice}</div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                    <span class="flex items-center text-blue-400 font-medium cursor-pointer hover:underline truncate mr-2" onclick="navigate('store-showroom', '${car.storeId}')">
+                                        <i class="fa-solid fa-shop mr-1"></i>${store.name}
+                                    </span>
+                                    <span class="flex-shrink-0">${car.year} &bull; ${Number(car.km).toLocaleString('pt-BR')} km</span>
+                                </div>
+                                <h3 class="font-bold text-white text-base mb-2 group-hover:text-blue-400 transition-colors line-clamp-1">${car.title}</h3>
+                                <p class="text-slate-300 text-xs line-clamp-2 mb-4">${car.desc}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-700/60">
+                                <button onclick="openCarModal('${car.id}')" class="w-full bg-slate-700 hover:bg-blue-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2">
+                                    <span>Ver Detalhes e Fotos (Max 6)</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterCars() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const brand = document.getElementById('filter-brand').value;
+            const storeId = document.getElementById('filter-store').value;
+            const cars = getCars();
+
+            const filtered = cars.filter(car => {
+                const matchSearch = car.title.toLowerCase().includes(search) || car.desc.toLowerCase().includes(search);
+                const matchBrand = brand === '' || car.brand === brand;
+                const matchStore = storeId === '' || String(car.storeId) === String(storeId);
+                return matchSearch && matchBrand && matchStore;
+            });
+
+            document.getElementById('cars-grid').innerHTML = renderCarsCards(filtered);
+            document.getElementById('car-count-badge').innerText = `${filtered.length} carros encontrados`;
+        }
+
+        // --- VIEW 2: Store Showroom ---
+        function renderStoreShowroomHTML(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => String(s.id) === String(storeId)) || stores[0];
+            if (!store) {
+                return `
+                    <div class="max-w-3xl mx-auto px-4 py-16 text-center">
+                        <h2 class="text-xl font-bold text-white mb-2">Nenhuma loja cadastrada</h2>
+                        ${currentUser && currentUser.role === 'super_admin' ? `<button onclick="openAddStoreModal()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Cadastrar Primeira Loja</button>` : ''}
+                    </div>
+                `;
+            }
+            const cars = getCars().filter(c => String(c.storeId) === String(store.id));
+            const canManageThisStore = currentUser && (currentUser.role === 'super_admin' || String(currentUser.storeId) === String(store.id));
+
+            return `
+                <div class="relative bg-slate-900 border-b border-slate-800">
+                    <div class="h-60 md:h-80 w-full relative overflow-hidden bg-slate-950">
+                        <img src="${store.banner}" alt="${store.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/1400x400/0f172a/cbd5e1?text=${encodeURIComponent(store.name)}'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+                    </div>
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative -mt-16 sm:-mt-20 pb-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-end space-y-4 sm:space-y-0 sm:space-x-6">
+                            <img src="${store.logo}" alt="Logo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-4 border-slate-900 shadow-2xl bg-slate-800" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Loja'">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <h1 class="text-2xl md:text-3xl font-extrabold text-white">${store.name}</h1>
+                                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs px-2.5 py-0.5 rounded-full font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>Loja Oficial</span>
+                                </div>
+                                <p class="text-slate-300 text-xs md:text-sm max-w-xl leading-relaxed mb-1">${store.description}</p>
+                                <span class="text-xs text-amber-400 font-semibold"><i class="fa-solid fa-star mr-1"></i>Avaliação: ${store.rating} / 5.0</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+                            <a href="https://wa.me/55${String(store.whatsapp || '').replace(/\D/g,'')}" target="_blank" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-3 rounded-xl transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center space-x-2">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>WhatsApp da Loja</span>
+                            </a>
+                            ${canManageThisStore ? `
+                                <button onclick="navigate('dashboard-manage', '${store.id}')" class="bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold px-4 py-3 rounded-xl transition-all border border-slate-700 flex items-center justify-center space-x-2">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Gerenciar Loja</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/80 border-b border-slate-800 py-3.5">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
+                        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                            <span class="flex items-center"><i class="fa-solid fa-location-dot text-blue-400 mr-1.5 text-sm"></i>${store.address}</span>
+                            <span class="flex items-center"><i class="fa-solid fa-phone text-blue-400 mr-1.5 text-sm"></i>${store.whatsapp}</span>
+                        </div>
+                        <div class="text-slate-400 font-medium">
+                            <i class="fa-solid fa-car text-blue-400 mr-1.5"></i> Exibindo <strong class="text-white">${cars.length}</strong> veículos nesta loja
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                    <h2 class="text-xl md:text-2xl font-bold text-white mb-6">Veículos no Showroom da ${store.name}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${renderCarsCards(cars)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 3: Stores Directory (with Create, Edit, Delete for Master) ---
+        function renderStoresListHTML() {
+            const stores = getStores();
+            const cars = getCars();
+            const isMaster = currentUser && currentUser.role === 'super_admin';
+
+            return `
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 pb-6 border-b border-slate-800 gap-4">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Shopping de Concessionárias</span>
+                            <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">Concessionárias Credenciadas (${stores.length})</h1>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">Conheça as lojas oficiais cadastradas no shopping virtual.</p>
+                        </div>
+                        ${isMaster ? `
+                            <button onclick="openAddStoreModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-emerald-600/20 flex items-center space-x-2">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Nova Loja</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                    ${stores.length === 0 ? `
+                        <div class="py-16 text-center bg-slate-800/40 border border-slate-800 rounded-2xl">
+                            <i class="fa-solid fa-shop text-4xl text-slate-600 mb-3"></i>
+                            <h3 class="text-lg font-bold text-white mb-1">Nenhuma loja cadastrada</h3>
+                            <p class="text-slate-400 text-xs">Nenhuma concessionária disponível no momento.</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${stores.map(store => {
+                                const count = cars.filter(c => String(c.storeId) === String(store.id)).length;
+                                return `
+                                    <div class="bg-slate-800 border border-slate-700/80 rounded-2xl overflow-hidden shadow-xl flex flex-col hover:border-slate-600 transition-all">
+                                        <div class="h-40 relative bg-slate-900 overflow-hidden">
+                                            <img src="${store.banner}" alt="${store.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/1200x400/0f172a/cbd5e1?text=${encodeURIComponent(store.name)}'">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                                            <div class="absolute top-3 right-3 bg-slate-900/80 px-2.5 py-1 rounded-full text-[11px] font-semibold text-amber-400 border border-amber-400/30">
+                                                <i class="fa-solid fa-star mr-1"></i> ${store.rating}
+                                            </div>
+                                            <div class="absolute bottom-3 left-4 flex items-center space-x-3">
+                                                <img src="${store.logo}" alt="Logo" class="w-12 h-12 rounded-xl object-cover border-2 border-slate-800 bg-slate-800" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Loja'">
+                                                <div>
+                                                    <h3 class="font-bold text-white text-base">${store.name}</h3>
+                                                    <span class="text-[11px] text-emerald-400 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Loja Parceira</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-5 flex-1 flex flex-col justify-between">
+                                            <p class="text-slate-300 text-xs mb-6 leading-relaxed">${store.description}</p>
+                                            <div class="space-y-2.5">
+                                                <div class="flex items-center text-xs text-slate-400"><i class="fa-solid fa-location-dot text-blue-400 w-5"></i><span class="truncate">${store.address}</span></div>
+                                                <div class="flex items-center text-xs text-slate-400"><i class="fa-solid fa-phone text-blue-400 w-5"></i><span>${store.whatsapp}</span></div>
+                                                <div class="flex items-center text-xs text-slate-400"><i class="fa-solid fa-car text-blue-400 w-5"></i><span>${count} veículos em estoque</span></div>
+                                                <div class="pt-3 flex items-center gap-2">
+                                                    <button onclick="navigate('store-showroom', '${store.id}')" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-1.5">
+                                                        <span>Visitar Vitrine</span>
+                                                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                                    </button>
+                                                    ${isMaster ? `
+                                                        <button onclick="openEditStoreModal('${store.id}')" title="Editar Loja" class="px-3 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl border border-slate-600 transition-colors">
+                                                            <i class="fa-solid fa-pen-to-square"></i>
+                                                        </button>
+                                                        <button onclick="deleteStore('${store.id}')" title="Excluir Loja" class="px-3 py-2.5 bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-semibold rounded-xl border border-rose-500/30 transition-colors">
+                                                            <i class="fa-solid fa-trash"></i>
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // --- Store CRUD Modals & Handlers ---
+        function openAddStoreModal() {
+            document.getElementById('store-form-title').innerHTML = '<i class="fa-solid fa-shop text-emerald-400 mr-2"></i>Cadastrar Nova Loja';
+            document.getElementById('edit-store-id').value = '';
+            document.getElementById('store-form').reset();
+            document.getElementById('modal-store-banner-file').value = '';
+            document.getElementById('modal-store-logo-file').value = '';
+            document.getElementById('modal-store-rating').value = '5.0';
+            document.getElementById('store-form-modal').classList.remove('hidden');
+        }
+
+        function openEditStoreModal(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => String(s.id) === String(storeId));
+            if (!store) return;
+
+            document.getElementById('store-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-400 mr-2"></i>Modificar Loja';
+            document.getElementById('edit-store-id').value = store.id;
+            document.getElementById('modal-store-name').value = store.name;
+            document.getElementById('modal-store-whatsapp').value = store.whatsapp;
+            document.getElementById('modal-store-address').value = store.address;
+            document.getElementById('modal-store-banner').value = store.banner;
+            document.getElementById('modal-store-logo').value = store.logo;
+            document.getElementById('modal-store-banner-file').value = '';
+            document.getElementById('modal-store-logo-file').value = '';
+            document.getElementById('modal-store-rating').value = store.rating;
+            document.getElementById('modal-store-desc').value = store.description;
+            document.getElementById('store-form-modal').classList.remove('hidden');
+        }
+
+        function closeStoreFormModal() {
+            document.getElementById('store-form-modal').classList.add('hidden');
+        }
+
+        async function handleStoreFormSubmit(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-store-id').value;
+            const name = document.getElementById('modal-store-name').value.trim();
+            const whatsapp = document.getElementById('modal-store-whatsapp').value.trim();
+            const address = document.getElementById('modal-store-address').value.trim();
+            const banner = document.getElementById('modal-store-banner').value.trim();
+            const logo = document.getElementById('modal-store-logo').value.trim();
+            const rating = parseFloat(document.getElementById('modal-store-rating').value) || 5.0;
+            const description = document.getElementById('modal-store-desc').value.trim();
+
+            const bannerFile = document.getElementById('modal-store-banner-file').files[0];
+            const logoFile = document.getElementById('modal-store-logo-file').files[0];
+
+            if (!editId && !bannerFile && !banner) {
+                showToast('Banner Obrigatório', 'Envie uma foto ou informe a URL do banner.', true);
+                return;
+            }
+            if (!editId && !logoFile && !logo) {
+                showToast('Logotipo Obrigatório', 'Envie uma foto ou informe a URL do logotipo.', true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('whatsapp', whatsapp);
+            formData.append('address', address);
+            formData.append('banner', banner);
+            formData.append('logo', logo);
+            formData.append('rating', rating);
+            formData.append('description', description);
+            if (bannerFile) formData.append('bannerFile', bannerFile);
+            if (logoFile) formData.append('logoFile', logoFile);
+
+            try {
+                if (editId) {
+                    await apiRequest(`/stores/${editId}`, {
+                        method: 'PUT',
+                        body: formData
+                    });
+                    showToast('Loja Atualizada', `As informações de "${name}" foram modificadas!`);
+                } else {
+                    await apiRequest('/stores', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    showToast('Loja Criada', `A loja "${name}" foi adicionada ao shopping!`);
+                }
+                closeStoreFormModal();
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Salvar Loja', err.message, true);
+            }
+        }
+
+        async function deleteStore(storeId) {
+            if (!currentUser || currentUser.role !== 'super_admin') {
+                showToast('Acesso Negado', 'Apenas o Super Admin pode excluir lojas.', true);
+                return;
+            }
+            const stores = getStores();
+            const target = stores.find(s => String(s.id) === String(storeId));
+            if (!target) return;
+
+            const storeCarsCount = getCars().filter(c => String(c.storeId) === String(storeId)).length;
+            const warningMsg = storeCarsCount > 0
+                ? `Deseja realmente excluir a loja "${target.name}"? Os ${storeCarsCount} veículo(s) cadastrados nela também serão removidos.`
+                : `Deseja realmente excluir a loja "${target.name}"?`;
+
+            if (!confirm(warningMsg)) return;
+
+            try {
+                await apiRequest(`/stores/${storeId}`, { method: 'DELETE' });
+                showToast('Loja Excluída', `A loja "${target.name}" foi removida do sistema.`);
+                if (currentView === 'store-showroom' || currentView === 'dashboard-manage') {
+                    currentView = 'stores-list';
+                    currentViewParam = null;
+                }
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Excluir Loja', err.message, true);
+            }
+        }
+
+        // --- VIEW 4: Access & User Management ---
+        function renderAccessManagementHTML() {
+            const users = getUsers();
+            const stores = getStores();
+            const isMaster = currentUser && currentUser.role === 'super_admin';
+
+            return `
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pb-6 border-b border-slate-800">
+                        <div>
+                            <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-user-shield mr-1"></i>Controle de Segurança</span>
+                            <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">Gerenciamento de Acessos e Usuários</h1>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">Crie contas para seus lojistas e vendedores, definindo papéis e senhas.</p>
+                        </div>
+                        ${isMaster ? `
+                            <div class="flex gap-2">
+                                <button onclick="toggleCredentialsModal(true)" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-amber-600/20 flex items-center space-x-2">
+                                    <i class="fa-solid fa-key"></i>
+                                    <span>Ver Senhas Cadastradas</span>
+                                </button>
+                                <button onclick="openUserFormModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-emerald-600/20 flex items-center space-x-2">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    <span>Criar Novo Usuário</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    ${!isMaster ? `
+                        <div class="p-6 bg-slate-800 border border-slate-700 rounded-2xl text-xs text-slate-300">
+                            A gestão completa de usuários e criação de acessos é restrita ao <strong>Super Admin (Master)</strong>.
+                        </div>
+                    ` : `
+                        <div class="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden shadow-xl">
+                            <div class="px-6 py-4 bg-slate-900/50 border-b border-slate-700 flex justify-between items-center">
+                                <h3 class="font-bold text-sm text-white flex items-center">
+                                    <i class="fa-solid fa-users text-blue-400 mr-2"></i>Usuários Cadastrados (${users.length})
+                                </h3>
+                            </div>
+                            <div class="divide-y divide-slate-700/60 overflow-x-auto">
+                                ${users.map(u => {
+                                    const userStore = stores.find(s => String(s.id) === String(u.storeId));
+                                    const badgeClass = u.role === 'super_admin' ? 'bg-amber-500/10 text-amber-400 border-amber-500/30' : u.role === 'store_admin' ? 'bg-blue-500/10 text-blue-400 border-blue-500/30' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+                                    return `
+                                        <div class="p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-700/30 transition-colors">
+                                            <div class="flex items-center space-x-3 min-w-0">
+                                                <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-blue-400 font-bold text-sm flex-shrink-0">
+                                                    ${(u.name || 'U').charAt(0).toUpperCase()}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="flex items-center space-x-2">
+                                                        <h4 class="font-bold text-white text-sm truncate">${u.name}</h4>
+                                                        ${currentUser && String(u.id) === String(currentUser.id) ? '<span class="bg-slate-700 text-xs text-slate-300 px-2 py-0.5 rounded">(Atual)</span>' : ''}
+                                                    </div>
+                                                    <p class="text-xs text-slate-400 truncate">${u.email}</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
+                                                <div class="text-left sm:text-right">
+                                                    <span class="inline-block text-[10px] px-2.5 py-1 rounded-full font-semibold border ${badgeClass} mb-1">${getRoleLabel(u.role)}</span>
+                                                    <span class="text-[11px] text-slate-400 block">${userStore ? userStore.name : 'Acesso Global'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // User Form handlers
+        function openUserFormModal() {
+            const stores = getStores();
+            document.getElementById('user-store-id').innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('user-form').reset();
+            document.getElementById('edit-user-id').value = '';
+            toggleStoreSelectForRole();
+            document.getElementById('user-form-modal').classList.remove('hidden');
+        }
+
+        function closeUserFormModal() {
+            document.getElementById('user-form-modal').classList.add('hidden');
+        }
+
+        function toggleStoreSelectForRole() {
+            const role = document.getElementById('user-role').value;
+            const container = document.getElementById('user-store-container');
+            if (role === 'super_admin') container.classList.add('hidden');
+            else container.classList.remove('hidden');
+        }
+
+        async function handleUserFormSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('user-name').value.trim();
+            const email = document.getElementById('user-email').value.trim();
+            const password = document.getElementById('user-password').value;
+            const role = document.getElementById('user-role').value;
+            const storeId = role === 'super_admin' ? null : document.getElementById('user-store-id').value;
+
+            try {
+                await apiRequest('/auth/users', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, password, role, storeId })
+                });
+                closeUserFormModal();
+                showToast('Usuário Cadastrado', `A conta de ${name} foi criada com sucesso!`);
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Criar Usuário', err.message, true);
+            }
+        }
+
+        function openLoginSwitcherModal() {
+            const logoutSection = document.getElementById('modal-logout-section');
+            if (logoutSection) {
+                logoutSection.classList.toggle('hidden', !currentUser);
+            }
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function closeLoginSwitcherModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        // --- VIEW 5: Dashboard Store Selector (with Create, Edit, Delete for Master) ---
+        function renderDashboardSelectHTML() {
+            const stores = getStores();
+            const isMaster = currentUser.role === 'super_admin';
+            let allowedStores = stores;
+            if (!isMaster && currentUser.storeId) {
+                allowedStores = stores.filter(s => String(s.id) === String(currentUser.storeId));
+            }
+
+            return `
+                <div class="max-w-5xl mx-auto px-4 py-10">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8">
+                        <div class="text-center sm:text-left">
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Painel Administrativo</span>
+                            <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1 mb-1">Selecione a Concessionária para Gerenciar</h1>
+                            <p class="text-slate-400 text-xs sm:text-sm">
+                                Autenticado como <strong class="text-white">${currentUser.name}</strong> (${getRoleLabel(currentUser.role)}).
+                            </p>
+                        </div>
+                        ${isMaster ? `
+                            <button onclick="openAddStoreModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-emerald-600/20 flex items-center space-x-2 flex-shrink-0">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Nova Loja</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                    ${allowedStores.length === 0 ? `
+                        <div class="py-16 text-center bg-slate-800/40 border border-slate-800 rounded-2xl">
+                            <i class="fa-solid fa-shop text-4xl text-slate-600 mb-3"></i>
+                            <h3 class="text-lg font-bold text-white mb-1">Nenhuma loja disponível</h3>
+                            <p class="text-slate-400 text-xs">Cadastre uma nova loja ou vincule seu usuário a uma concessionária.</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                            ${allowedStores.map(store => `
+                                <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl hover:border-blue-500 transition-all flex flex-col justify-between group shadow-lg">
+                                    <div onclick="navigate('dashboard-manage', '${store.id}')" class="flex items-center space-x-4 mb-4 cursor-pointer">
+                                        <img src="${store.logo}" alt="Logo" class="w-14 h-14 rounded-xl object-cover bg-slate-900 border border-slate-700" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Loja'">
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="font-bold text-white text-base group-hover:text-blue-400 transition-colors truncate">${store.name}</h4>
+                                            <p class="text-slate-400 text-xs truncate"><i class="fa-solid fa-location-dot mr-1"></i>${store.address}</p>
+                                        </div>
+                                    </div>
+                                    <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs gap-2">
+                                        <button onclick="navigate('dashboard-manage', '${store.id}')" class="text-blue-400 hover:text-blue-300 font-medium flex items-center space-x-1">
+                                            <span>Abrir Painel</span>
+                                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                        </button>
+                                        ${isMaster ? `
+                                            <div class="flex items-center space-x-1.5">
+                                                <button onclick="openEditStoreModal('${store.id}')" title="Modificar Loja" class="p-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg border border-slate-600 transition-colors">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
+                                                <button onclick="deleteStore('${store.id}')" title="Excluir Loja" class="p-1.5 bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white rounded-lg border border-rose-500/30 transition-colors">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // --- VIEW 6: Dashboard Manager ---
+        function renderDashboardManageHTML(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => String(s.id) === String(storeId)) || stores[0];
+            if (!store) return renderDashboardSelectHTML();
+
+            const cars = getCars().filter(c => String(c.storeId) === String(store.id));
+            const isMaster = currentUser.role === 'super_admin';
+            const canEditOutdoor = isMaster || (currentUser.role === 'store_admin' && String(currentUser.storeId) === String(store.id));
+
+            return `
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-xl mb-8">
+                        <div class="flex items-center space-x-4">
+                            <img src="${store.logo}" alt="Logo" class="w-16 h-16 rounded-2xl object-cover border border-slate-700 bg-slate-900" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Loja'">
+                            <div>
+                                <h1 class="text-lg md:text-xl font-bold text-white">Painel: ${store.name}</h1>
+                                <p class="text-xs text-slate-400">Gerenciamento de estoque (até 6 fotos por veículo) e outdoor.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="navigate('store-showroom', '${store.id}')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center space-x-2">
+                                <i class="fa-solid fa-eye"></i><span>Ver Vitrine Pública</span>
+                            </button>
+                            <button onclick="navigate('dashboard-select')" class="bg-slate-900 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors border border-slate-700">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i>Mudar Loja
+                            </button>
+                            ${isMaster ? `
+                                <button onclick="deleteStore('${store.id}')" class="bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors border border-rose-500/30 flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-trash"></i><span>Excluir Loja</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Store Settings -->
+                        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl h-fit">
+                            <h3 class="text-white font-bold text-sm mb-4 flex items-center pb-3 border-b border-slate-700">
+                                <i class="fa-solid fa-image text-blue-500 mr-2"></i>Outdoor e Perfil da Loja
+                            </h3>
+                            ${!canEditOutdoor ? `
+                                <div class="p-4 bg-slate-900/60 border border-amber-500/20 rounded-xl text-xs text-slate-300 space-y-2">
+                                    <span class="text-amber-400 font-bold block"><i class="fa-solid fa-lock mr-1"></i>Permissão Restrita</span>
+                                    <p>Sua conta possui papel de vendedor. Você pode cadastrar veículos, mas a edição do outdoor é reservada ao Lojista ou Master.</p>
+                                </div>
+                            ` : `
+                                <form onsubmit="handleStoreUpdate(event, '${store.id}')" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nome da Loja</label>
+                                        <input type="text" id="store-name" value="${store.name}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Banner / Outdoor (Arquivo ou URL)</label>
+                                        <input type="file" id="store-banner-file" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300 mb-1.5 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                                        <input type="url" id="store-banner-url" value="${store.banner}" placeholder="Ou URL do banner..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Logotipo (Arquivo ou URL)</label>
+                                        <input type="file" id="store-logo-file" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300 mb-1.5 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                                        <input type="url" id="store-logo-url" value="${store.logo}" placeholder="Ou URL do logotipo..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp</label>
+                                        <input type="text" id="store-whatsapp" value="${store.whatsapp}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Endereço (Cidade - UF)</label>
+                                        <input type="text" id="store-address" value="${store.address}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição</label>
+                                        <textarea id="store-desc" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white">${store.description}</textarea>
+                                    </div>
+                                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs py-3 rounded-xl transition-colors shadow-lg shadow-blue-500/20">
+                                        Salvar Outdoor
+                                    </button>
+                                </form>
+                            `}
+                        </div>
+
+                        <!-- Vehicles Management -->
+                        <div class="lg:col-span-2 bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl">
+                            <div class="flex justify-between items-center mb-6 pb-3 border-b border-slate-700">
+                                <h3 class="text-white font-bold text-sm flex items-center">
+                                    <i class="fa-solid fa-car text-blue-500 mr-2"></i>Gerenciar Veículos (${cars.length})
+                                </h3>
+                                <button onclick="openAddCarModal('${store.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-emerald-600/20 flex items-center space-x-2">
+                                    <i class="fa-solid fa-plus"></i><span>Anunciar Carro</span>
+                                </button>
+                            </div>
+                            <div class="space-y-3.5 max-h-[600px] overflow-y-auto pr-1">
+                                ${cars.length === 0 ? `
+                                    <div class="text-center py-12 text-slate-500 text-xs">Nenhum veículo cadastrado por esta loja ainda.</div>
+                                ` : cars.map(car => {
+                                    const fmtPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(car.price);
+                                    const cover = (car.images && car.images.length > 0) ? car.images[0] : (car.image || '');
+                                    return `
+                                        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                            <div class="flex items-center space-x-3.5 w-full sm:w-auto">
+                                                <img src="${cover}" class="w-20 h-16 rounded-lg object-cover bg-slate-800 flex-shrink-0" onerror="this.src='https://placehold.co/600x400/1e293b/cbd5e1?text=Sem+Foto'">
+                                                <div class="min-w-0">
+                                                    <h4 class="font-bold text-white text-xs sm:text-sm truncate">${car.title}</h4>
+                                                    <div class="flex items-center space-x-2 text-[11px] text-slate-400 mt-1">
+                                                        <span class="text-blue-400 font-semibold">${fmtPrice}</span>
+                                                        <span>&bull;</span><span>${car.year}</span>
+                                                        <span>&bull;</span><span>${Number(car.km).toLocaleString('pt-BR')} km</span>
+                                                        <span>&bull;</span><span class="text-amber-400">${car.images ? car.images.length : 1} foto(s)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                                                <button onclick="openEditCarModal('${car.id}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700">
+                                                    <i class="fa-solid fa-pen-to-square"></i> Editar
+                                                </button>
+                                                <button onclick="deleteCar('${car.id}', '${store.id}')" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-semibold rounded-lg border border-rose-500/30">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function handleStoreUpdate(event, storeId) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('name', document.getElementById('store-name').value.trim());
+            formData.append('banner', document.getElementById('store-banner-url').value.trim());
+            formData.append('logo', document.getElementById('store-logo-url').value.trim());
+            formData.append('whatsapp', document.getElementById('store-whatsapp').value.trim());
+            formData.append('address', document.getElementById('store-address').value.trim());
+            formData.append('description', document.getElementById('store-desc').value.trim());
+
+            const bannerFile = document.getElementById('store-banner-file').files[0];
+            const logoFile = document.getElementById('store-logo-file').files[0];
+            if (bannerFile) formData.append('bannerFile', bannerFile);
+            if (logoFile) formData.append('logoFile', logoFile);
+
+            try {
+                await apiRequest(`/stores/${storeId}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                showToast('Outdoor Salvo', 'As alterações da loja foram atualizadas!');
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Salvar Outdoor', err.message, true);
+            }
+        }
+
+        // --- Car Modals & CRUD with Max 6 Photos + Cloudinary Upload ---
+        let activeStoreIdForCar = null;
+        let formSelectedFiles = [];
+        let formExistingUrls = [];
+
+        function renderFormPhotosPreview() {
+            const previewEl = document.getElementById('car-photos-preview');
+            if (!previewEl) return;
+
+            const items = [
+                ...formSelectedFiles.map((file, idx) => ({
+                    src: URL.createObjectURL(file),
+                    type: 'file',
+                    idx
+                })),
+                ...formExistingUrls.map((url, idx) => ({
+                    src: url,
+                    type: 'url',
+                    idx
+                }))
+            ];
+
+            if (items.length === 0) {
+                previewEl.innerHTML = '';
+                return;
+            }
+
+            previewEl.innerHTML = items.map(item => `
+                <div class="relative group rounded-lg overflow-hidden border border-slate-700 bg-slate-900 h-14">
+                    <img src="${item.src}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200x200/1e293b/cbd5e1?text=Foto'">
+                    <button type="button" onclick="removeFormPhoto('${item.type}', ${item.idx})" title="Remover foto" class="absolute top-0.5 right-0.5 bg-rose-600 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center opacity-90 hover:opacity-100">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeFormPhoto(type, index) {
+            if (type === 'file') {
+                formSelectedFiles.splice(index, 1);
+            } else {
+                formExistingUrls.splice(index, 1);
+                document.getElementById('car-images-input').value = formExistingUrls.join(', ');
+            }
+            renderFormPhotosPreview();
+        }
+
+        function handleCarFilesSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const typedUrls = document.getElementById('car-images-input').value
+                .split(',').map(u => u.trim()).filter(Boolean);
+            const remainingSlots = Math.max(0, 6 - (formSelectedFiles.length + typedUrls.length));
+
+            if (remainingSlots === 0) {
+                showToast('Limite Atingido', 'O limite máximo é de 6 fotos por veículo.', true);
+                event.target.value = '';
+                return;
+            }
+
+            const filesToAdd = files.slice(0, remainingSlots);
+            if (files.length > remainingSlots) {
+                showToast('Limite de 6 Fotos', `Apenas ${remainingSlots} foto(s) adicionada(s) para manter o limite de 6.`);
+            }
+
+            formSelectedFiles.push(...filesToAdd);
+            renderFormPhotosPreview();
+            event.target.value = '';
+        }
+
+        function openAddCarModal(storeId) {
+            activeStoreIdForCar = storeId;
+            formSelectedFiles = [];
+            formExistingUrls = [];
+            document.getElementById('car-form-title').innerText = 'Anunciar Novo Veículo';
+            document.getElementById('edit-car-id').value = '';
+            document.getElementById('car-form').reset();
+            renderFormPhotosPreview();
+            document.getElementById('car-form-modal').classList.remove('hidden');
+        }
+
+        function openEditCarModal(carId) {
+            const car = getCars().find(c => String(c.id) === String(carId));
+            if (!car) return;
+
+            activeStoreIdForCar = car.storeId;
+            formSelectedFiles = [];
+            formExistingUrls = Array.isArray(car.images) ? [...car.images] : (car.image ? [car.image] : []);
+
+            document.getElementById('car-form-title').innerText = 'Editar Veículo';
+            document.getElementById('edit-car-id').value = car.id;
+            document.getElementById('car-title').value = car.title;
+            document.getElementById('car-brand').value = car.brand;
+            document.getElementById('car-price').value = car.price;
+            document.getElementById('car-year').value = car.year;
+            document.getElementById('car-km').value = car.km;
+            document.getElementById('car-desc').value = car.desc;
+            document.getElementById('car-images-input').value = formExistingUrls.join(', ');
+            document.getElementById('car-file-input').value = '';
+            renderFormPhotosPreview();
+
+            document.getElementById('car-form-modal').classList.remove('hidden');
+        }
+
+        function closeCarFormModal() {
+            formSelectedFiles = [];
+            formExistingUrls = [];
+            renderFormPhotosPreview();
+            document.getElementById('car-form-modal').classList.add('hidden');
+        }
+
+        async function handleCarFormSubmit(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-car-id').value;
+            const title = document.getElementById('car-title').value.trim();
+            const brand = document.getElementById('car-brand').value.trim();
+            const price = document.getElementById('car-price').value;
+            const year = document.getElementById('car-year').value;
+            const km = document.getElementById('car-km').value;
+            const desc = document.getElementById('car-desc').value.trim();
+            const rawUrls = document.getElementById('car-images-input').value
+                .split(',').map(u => u.trim()).filter(Boolean);
+
+            const totalPhotos = formSelectedFiles.length + rawUrls.length;
+            if (totalPhotos === 0) {
+                showToast('Foto Obrigatória', 'Envie ou informe pelo menos uma foto.', true);
+                return;
+            }
+            if (totalPhotos > 6) {
+                showToast('Limite de 6 Fotos', 'O limite máximo é de 6 fotos por veículo.', true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('brand', brand);
+            formData.append('price', price);
+            formData.append('year', year);
+            formData.append('km', km);
+            formData.append('desc', desc);
+            formData.append('storeId', activeStoreIdForCar);
+            if (rawUrls.length > 0) {
+                formData.append('imageUrls', rawUrls.join(','));
+            }
+            formSelectedFiles.forEach(file => {
+                formData.append('photos', file);
+            });
+
+            try {
+                if (editId) {
+                    await apiRequest(`/cars/${editId}`, { method: 'DELETE' });
+                }
+                await apiRequest('/cars', {
+                    method: 'POST',
+                    body: formData
+                });
+                closeCarFormModal();
+                showToast('Veículo Salvo', 'O anúncio foi salvo no banco de dados!');
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Salvar Veículo', err.message, true);
+            }
+        }
+
+        async function deleteCar(carId, storeId) {
+            if (!confirm('Deseja realmente excluir este veículo?')) return;
+            try {
+                await apiRequest(`/cars/${carId}`, { method: 'DELETE' });
+                showToast('Veículo Excluído', 'O anúncio foi removido.');
+                await refreshData();
+                render();
+            } catch (err) {
+                showToast('Erro ao Excluir Veículo', err.message, true);
+            }
+        }
+
+        // --- Car Detail Modal (Gallery with up to 6 photos) ---
+        function openCarModal(carId) {
+            const cars = getCars();
+            const stores = getStores();
+            const car = cars.find(c => String(c.id) === String(carId));
+            if (!car) return;
+            const store = car.store || stores.find(s => String(s.id) === String(car.storeId)) || { name: 'Loja Oficial', whatsapp: '(11) 99999-9888' };
+            const images = car.images && car.images.length > 0 ? car.images : [car.image || 'https://placehold.co/800x600/1e293b/cbd5e1?text=Sem+Foto'];
+            const fmtPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(car.price);
+
+            const modalContent = document.getElementById('car-modal-content');
+            modalContent.innerHTML = `
+                <div class="relative bg-slate-900 h-72 sm:h-96">
+                    <img id="active-car-preview" src="${images[0]}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x600/1e293b/cbd5e1?text=Sem+Foto'">
+                    <button onclick="closeCarModal()" class="absolute top-4 right-4 bg-slate-900/80 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <div class="absolute bottom-4 left-4 bg-blue-600 text-white font-bold px-4 py-1.5 rounded-xl text-sm shadow-lg">${fmtPrice}</div>
+                </div>
+                ${images.length > 1 ? `
+                    <div class="bg-slate-950 p-3 flex space-x-2 overflow-x-auto border-t border-slate-800">
+                        ${images.map(img => `
+                            <img src="${img}" onclick="document.getElementById('active-car-preview').src='${img}'" class="w-16 h-12 rounded-lg object-cover cursor-pointer border-2 border-slate-700 hover:border-blue-500 transition-all flex-shrink-0">
+                        `).join('')}
+                    </div>
+                ` : ''}
+                <div class="p-6 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">${car.brand} &bull; Ano ${car.year}</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">${car.title}</h2>
+                        </div>
+                        <span class="text-xs bg-slate-900 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700">${Number(car.km).toLocaleString('pt-BR')} km</span>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">${car.desc}</p>
+                    <div class="pt-4 border-t border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div class="text-xs text-slate-400 flex items-center">
+                            <i class="fa-solid fa-shop text-blue-400 mr-1.5"></i> Concessionária: <strong class="text-white ml-1">${store.name}</strong>
+                        </div>
+                        <a href="https://wa.me/55${String(store.whatsapp || '').replace(/\D/g,'')}?text=Olá,%20tenho%20interesse%20no%20veículo:%20${encodeURIComponent(car.title)}" target="_blank" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-6 py-3 rounded-xl transition-colors shadow-lg flex items-center justify-center space-x-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>Negociar via WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+            document.getElementById('car-modal').classList.remove('hidden');
+        }
+
+        function closeCarModal() {
+            document.getElementById('car-modal').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await refreshData();
+            render();
+        });
+    </script>
+</body>
+</html>

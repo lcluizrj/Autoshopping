@@ -422,7 +422,7 @@
 
     <!-- Application JavaScript Logic (Backend API Integration) -->
     <script>
-        const API_URL = 'http://localhost:3000/api';
+        const API_URL = 'https://autoshoppingbackend.onrender.com/api';
         const TOKEN_KEY = 'autoshopping_jwt_token';
         const USER_KEY = 'autoshopping_auth_user';
 
@@ -500,7 +500,7 @@
                     usersCache = [];
                 }
             } catch (err) {
-                showToast('Erro de Conexão', err.message || 'Não foi possível conectar à API em localhost:3000.', true);
+                showToast('Erro de Conexão', err.message || 'Não foi possível conectar à API.', true);
             }
         }
 
